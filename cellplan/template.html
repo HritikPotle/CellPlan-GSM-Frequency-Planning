@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cellular Network Frequency Planning - $CITY</title><style>$CSS</style></head><body><div class="wrap">
+<div class="hero"><div class="tag">RF Engineering Report · GSM 900 · 4/12 reuse</div>
+<h1>Cellular Network Frequency Planning &amp; Propagation Analysis</h1>
+<p class="sub">Design study for <b>$CITY</b> (5 km radius): hexagonal cell planning, ARFCN allocation, Okumura-Hata coverage prediction,
+antenna down-tilt optimisation and a hysteresis-based handover strategy - all numbers produced by the reproducible Python code in this repository.</p>
+<div class="kpis">$KPIS</div></div>
+
+<h2><span>01</span>Executive summary</h2>
+<p>A 3-sector, 4-site / 12-group (<b>4/12</b>) GSM900 network with <b>R = $R km</b> cells (ISD = $ISD km) satisfies the busy-hour traffic of the city at 2&nbsp;% blocking
+while keeping the co-channel reuse ratio at <b>D/R = $DR</b>. Hata predictions show a mobile at the worst-case cell edge keeps a call in urban, suburban and open areas.
+Simulated coverage reaches <b>$COVPCT&nbsp;%</b> of the city and <b>$BOTH&nbsp;%</b> meets both the signal and the C/I (≥ 12 dB) targets. A $TILT° electrical down-tilt confines energy to the cell, and a <b>$BEST dB</b> handover hysteresis gives the best stability/outage balance.</p>
+
+<h2><span>02</span>City model &amp; cell radius</h2>
+<p>The 5 km-radius city is tiled with <b>hexagonal sector cells</b>. Each site sits on a hexagon vertex and serves three 120° cells, so ISD = 3R and a hexagon has area 2.598&nbsp;R².
+Radius is chosen from <i>capacity</i>: 120 ARFCN / 12 groups = 10 carriers per sector = 80 time-slots minus 3 signalling slots → <b>$TCH traffic channels</b> → <b>$CAP Erlang</b> (Erlang-B, 2&nbsp;% GoS).
+The largest radius whose offered traffic (users × 25&nbsp;mE × area) fits this capacity is selected; it is then checked against the coverage link budget (section 5).</p>
+$SWEEP$F_CAP
+<div class="note"><b>Decision:</b> citywide R = <b>$R km</b>. For the dense urban core (hint: ≤ 500 m) capacity forces R ≈ <b>$CORE_R km</b>, i.e. micro-sectors or a split-cell overlay there.</div>
+$F_LAYOUT
+
+<h2><span>03</span>Frequency plan (reuse 4/12)</h2>
+<p>The 120 carriers (ARFCN 1-120, 200 kHz each, DL 935-960 MHz) are split into 12 interleaved groups (A1-C4). Group <i>k</i> takes ARFCN k+1, k+13, k+25 … so any two carriers in one cell are ≥ 12 channels (2.4 MHz) apart - no adjacent-channel pairs inside a cell.
+Site slot = (i mod 2) + 2·(j mod 2) on the triangular lattice yields a perfect 4-site cluster; the nearest co-channel cells are <b>D = √(3N)·R = $DR R</b> away (verified numerically). ARFCN 121-124 are kept as guard/reserve.</p>
+$PLAN
+<p>Theoretical C/I (6 interferers, n = 3.5): C/I = (D/R)<sup>n</sup>/6 ≈ 19.4 dB. Measured in the simulation (real antenna patterns + Hata): median <b>$CIMED dB</b>, 10th percentile $CIP10 dB; <b>$CIPCT&nbsp;%</b> of the city is above the 12 dB design target.</p>
+$F_CI
+
+<h2><span>04</span>Propagation - Okumura-Hata</h2>
+<pre>L_urban = 69.55 + 26.16·log f − 13.82·log hb − a(hm) + (44.9 − 6.55·log hb)·log d
+a(hm)   = (1.1·log f − 0.7)·hm − (1.56·log f − 0.8)
+L_suburban = L_urban − 2·[log(f/28)]² − 5.4
+L_open     = L_urban − 4.78·(log f)² + 18.33·log f − 40.94</pre>
+<p>f = 947.5 MHz, hb = 30 m, hm = 1.5 m, d in km. Open terrain is ~28 dB better than urban at equal distance, so rural cells can be much larger.</p>$F_PL
+
+<h2><span>05</span>Link budget &amp; call sustainability</h2>
+<p>BTS 43 dBm − 3 dB combiner − 2 dB cable = <b>$EIRP dBm</b> before the antenna (+17.5 dBi peak). At the worst-case cell edge (far vertex, d = 2R, boresight) the tilted antenna gives <b>$GAIN dBi</b>.
+Required mean signal = −102 dBm sensitivity + $MARGIN dB shadowing margin (90 % edge probability, σ = 8 dB) = <b>$THR dBm</b>; 3 dB body loss included.</p>$LB
+<p>All environments close the downlink <i>and</i> uplink (33 dBm handset, 3 dB diversity gain), so a user can <b>maintain a call</b> at the cell edge. Large margins mean the radius is capacity-limited, not coverage-limited. Median simulated RSSI is $RSSIMED dBm.</p>$F_RSSI
+<div class="note"><b>Coverage gaps:</b> the weakest outdoor point is $RSSIMIN dBm (still above the $THR dBm target), but with 12 dB building-penetration loss indoor coverage drops to <b>$INDOOR %</b>. Gaps sit at the city fringe and at tri-sector vertices - candidates for in-building DAS / microcells.</div>
+<div class="note"><b>UMTS note:</b> at the same EIRP, UMTS-2100 (COST-231, −117 dBm sensitivity, 50 % load) reaches ≈ $UMTSKM km versus ≈ $GSMKM km for GSM900: the better receiver is largely cancelled by the extra path loss at 2.1 GHz, and UMTS range also shrinks as load rises (cell breathing). That is why 900 MHz is kept for coverage and deep indoor. UMTS uses reuse-1 with 5 MHz carriers and CDMA (≈ 25 dB processing gain), so its planning is about scrambling codes and load rather than ARFCN reuse.</div>
+
+<h2><span>06</span>Antenna design</h2>
+<table><tr><th>Parameter</th><th>Value</th><th>Rationale</th></tr>
+<tr><td>Height</td><td>30 m</td><td>Above urban clutter; lower Hata term (−13.82 log hb)</td></tr>
+<tr><td>Gain</td><td>17.5 dBi, 65° H / 7° V</td><td>Standard 3-sector panel, 3 dB beam overlap at 60° cell edge</td></tr>
+<tr><td>Electrical down-tilt</td><td>$TILT°</td><td>= atan(hb/2R) + V-beamwidth/2: lower −3 dB point hits the far cell vertex, beam spill beyond the cell is suppressed → less co-channel interference</td></tr>
+<tr><td>Azimuths</td><td>0°, 120°, 240°</td><td>Aligned with hexagon centres</td></tr></table>
+<pre>$ASCII</pre>$F_ANT
+
+<h2><span>07</span>Handoff strategy</h2>
+<ul><li><b>Measurement:</b> mobile reports serving + 6 best neighbours (BCCH) every SACCH period (0.48 s), averaged to remove fast fading.</li>
+<li><b>Triggers (priority order):</b> ① quality / RxQual &amp; signal below threshold, ② uplink level, ③ <b>power-budget (PBGT)</b> handover when neighbour &gt; serving + H, ④ traffic/load-based to the overlay cell.</li>
+<li><b>Hysteresis H = $BEST dB</b> plus a minimum-dwell timer (~5 s) suppresses ping-pong; reserve 1-2 TCH per cell as handover guard channels.</li>
+<li><b>Types:</b> intra-BTS (sector) → intra-BSC → inter-MSC; GSM is hard handover (break-before-make), UMTS adds soft/softer handover (make-before-break).</li></ul>
+<p>★ = minimum of the cost  <code>handovers + 3·ping-pongs + 1000·outage%</code> (signalling load vs. dropped-call risk). Route: 6 km at 50 km/h, 8 dB shadowing, 8-sample averaging, 20 Monte-Carlo runs.</p>$HO$F_HO
+
+<h2><span>08</span>Interference sources &amp; mitigation</h2>
+<table><tr><th>Source</th><th>Effect</th><th>Mitigation</th></tr>
+<tr><td>Co-channel cells (D = $DR R)</td><td>Limits C/I</td><td>4/12 reuse, down-tilt, power control, DTX, frequency hopping</td></tr>
+<tr><td>Adjacent-channel (neighbouring sectors)</td><td>Needs C/A ≥ −9 dB</td><td>Interleaved ARFCN groups, antenna front-to-back ratio</td></tr>
+<tr><td>Overshoot / ducting from tall sites</td><td>Far co-channel hits</td><td>Tilt optimisation, height control</td></tr>
+<tr><td>UMTS900/LTE or CDMA at band edge</td><td>Out-of-band emission</td><td>2.8 MHz guard, filtering</td></tr>
+<tr><td>Intermodulation, repeaters, jammers</td><td>Raised noise floor</td><td>Combiner/filter quality, drive-test sweeps, spectrum monitoring</td></tr></table>
+
+<h2><span>09</span>Conclusion</h2>
+<p>The plan meets coverage, capacity and C/I goals for $CITY. Next steps: calibrate Hata with drive-test data, add terrain/clutter databases, and densify the core with $CORE_R km microcells.</p>
+<footer>Prepared by <b>$AUTHOR</b> · Roll No. $ROLL · T.Y.B.Sc. Computer Science · VIVA College, Virar · Source &amp; reproducible code: see repository README.</footer>
+</div></body></html>

@@ -1,0 +1,103 @@
+{
+  "radius_km": 0.8,
+  "dense_core_radius_km": 0.5,
+  "tilt_deg": 4.52,
+  "plan_check": {
+    "all_arfcn_used_once": true,
+    "min_cochannel_D_over_R": 5.999999999999997,
+    "cells_in_city": 48,
+    "sites_in_city": 19,
+    "channels_per_cell": 10
+  },
+  "link_budget": [
+    {
+      "env": "urban",
+      "d_km": 1.6,
+      "pl_dl": 134.17570144091675,
+      "rx_dl": -84.67570144091675,
+      "margin_dl": 7.071886034726447,
+      "rx_ul": -88.12478999072962,
+      "margin_ul": 11.622797484913576,
+      "call_ok": true,
+      "max_pl": 141.2475874756432,
+      "range_km": 2.5402945141240894
+    },
+    {
+      "env": "suburban",
+      "d_km": 1.6,
+      "pl_dl": 124.09744310460536,
+      "rx_dl": -74.59744310460536,
+      "margin_dl": 17.15014437103784,
+      "rx_ul": -78.17491749433196,
+      "margin_ul": 21.572669981311236,
+      "call_ok": true,
+      "max_pl": 141.2475874756432,
+      "range_km": 4.909035754106014
+    },
+    {
+      "env": "open",
+      "d_km": 1.6,
+      "pl_dl": 105.44548454025397,
+      "rx_dl": -55.94548454025397,
+      "margin_dl": 35.80210293538923,
+      "rx_ul": -59.606423295253876,
+      "margin_ul": 40.141164180389325,
+      "call_ok": true,
+      "max_pl": 141.2475874756432,
+      "range_km": 16.615272862265797
+    }
+  ],
+  "coverage": {
+    "cov_pct": 100.0,
+    "ci_pct": 100.0,
+    "both_pct": 100.0,
+    "indoor_pct": 66.53,
+    "ci_median": 25.31,
+    "ci_p10": 20.07,
+    "rssi_median": -76.9,
+    "rssi_min": -84.68
+  },
+  "handoff": [
+    {
+      "margin": 0,
+      "handovers": 39.95,
+      "pingpong": 12.4,
+      "outage_pct": 0.0
+    },
+    {
+      "margin": 2,
+      "handovers": 29.1,
+      "pingpong": 6.1,
+      "outage_pct": 0.0
+    },
+    {
+      "margin": 4,
+      "handovers": 21.45,
+      "pingpong": 3.05,
+      "outage_pct": 0.01111111111111111
+    },
+    {
+      "margin": 6,
+      "handovers": 16.85,
+      "pingpong": 1.4,
+      "outage_pct": 0.02777777777777778
+    },
+    {
+      "margin": 8,
+      "handovers": 12.9,
+      "pingpong": 0.5,
+      "outage_pct": 0.03333333333333334
+    },
+    {
+      "margin": 10,
+      "handovers": 9.65,
+      "pingpong": 0.2,
+      "outage_pct": 0.07777777777777779
+    }
+  ],
+  "best_hysteresis_db": 4,
+  "umts_vs_gsm": {
+    "gsm900_km": 2.5402945141240894,
+    "umts2100_km": 2.122076939898894
+  }
+}
